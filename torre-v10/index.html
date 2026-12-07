@@ -43,7 +43,7 @@ header nav{flex-wrap:wrap;justify-content:flex-end}
 <button id="volver" class="panel" hidden>Ver la torre completa</button><div id="tip" hidden></div></section>
 <footer><p id="desc"></p><span id="count"></span><div class="tools"><button aria-label="Girar a la izquierda">↶</button><button aria-label="Girar a la derecha">↷</button><button aria-label="Alejar">−</button><button aria-label="Acercar">+</button><button aria-label="Restablecer vista">⌂</button><button id="auto" aria-pressed="false">Giro automático</button></div></footer></main>
 <section id="visor" hidden aria-label="Recorrido 3D del consultorio"><button id="visorCerrar" class="pri" hidden>← Volver a la torre</button><iframe id="visorMarco" title="Recorrido 3D" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope"></iframe></section>
-<script>window.DIA_LISTO=false</script>
+<script>window.DIA_LISTO=true</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>setTimeout(()=>{const c=document.querySelector("#carga");if(c&&!c.hidden&&c.textContent.trim()==="Cargando la torre…")c.textContent="No cargó el motor 3D (three.js)"},12000);addEventListener("error",e=>{const c=document.querySelector("#carga");if(c){c.hidden=false;c.textContent="Error: "+e.message}});</script>
 <script type="module">
