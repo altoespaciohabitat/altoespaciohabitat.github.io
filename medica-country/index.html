@@ -67,10 +67,16 @@ aside .button,aside .primary,aside button{display:block;width:100%;text-align:ce
 #visor img{max-width:100%;max-height:100%;box-shadow:0 10px 40px #0008}
 #visor button{position:absolute;top:14px;right:14px;background:#fffefa}
 footer{border-top:1px solid #d1d2c7;border-bottom:0;justify-content:space-between;letter-spacing:.12em;font-size:11px}
+.expandir{padding:7px 11px;font-size:13px;background:#29372e;color:#fff;border-color:#29372e;white-space:nowrap}
+.stage.grande{position:fixed;inset:0;z-index:40;border-radius:0;border:0;height:100vh;height:100dvh}
+.stage.grande .frame{height:auto;flex:1;min-height:0}
+.stage.grande .bar{margin:max(8px,env(safe-area-inset-top)) 10px 0}
+.stage.grande .caption{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+body.bloqueo{overflow:hidden}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #6f8568;outline-offset:2px}
 @media(max-width:860px){.workspace{grid-template-columns:1fr}.frame{height:118vw;max-height:720px;min-height:380px}.seg{margin-left:0}}
-@media(max-width:540px){.hint{top:8px;bottom:auto;right:8px;left:8px;text-align:center;font-size:11px}.tools{right:6px;bottom:6px}.tools button{padding:6px 9px}header span{display:none}main{padding:20px 12px}.tabs button,.seg button{padding:7px 8px}.bar{margin:8px}}
+@media(max-width:540px){.expandir span{display:none}.expandir{font-size:16px;padding:5px 10px}.hint{top:8px;bottom:auto;right:8px;left:8px;text-align:center;font-size:11px}.tools{right:6px;bottom:6px}.tools button{padding:6px 9px}header span{display:none}main{padding:20px 12px}.tabs button,.seg button{padding:7px 8px}.bar{margin:8px}}
 </style>
 </head>
 <body>
@@ -86,6 +92,7 @@ footer{border-top:1px solid #d1d2c7;border-bottom:0;justify-content:space-betwee
      <button data-modo="torre">Torre</button><button data-modo="piso">Piso</button><button data-modo="planta">Planta</button><button data-modo="recorrido">Recorrido 3D</button>
     </nav>
     <div class="seg" id="ciclo" aria-label="Iluminación"><button data-ciclo="noche">Noche</button><button data-ciclo="dia">Día</button></div>
+    <button id="grande" class="expandir" aria-pressed="false" title="Pantalla completa">⤢ <span>Pantalla completa</span></button>
    </div>
    <div class="frame">
     <canvas id="lienzo" class="visual" tabindex="0" aria-label="Maqueta giratoria. Arrastra para girar y haz clic en un nivel."></canvas>
@@ -312,7 +319,19 @@ for(const b of document.querySelectorAll('[data-modo]'))b.onclick=()=>irA(b.data
 for(const b of document.querySelectorAll('[data-ciclo]'))b.onclick=()=>{ciclo=b.dataset.ciclo;for(const c of document.querySelectorAll('[data-ciclo]'))c.setAttribute('aria-pressed',c===b);rotulos();pinta();galeria()};
 $('selNivel').onchange=()=>{nivel=$('selNivel').value;uidx=-1;sincroniza();if(modo==='recorrido')irA('planta');else pinta()};
 $('selUnidad').onchange=()=>{uidx=+$('selUnidad').value;sincroniza();if(modo==='torre')irA('planta');else if(modo==='recorrido')irA('recorrido');else pinta()};
-$('bRec').onclick=()=>irA('recorrido');
+$('bRec').onclick=()=>{irA('recorrido');if(matchMedia('(max-width:860px)').matches)ponGrande(true)};
+// pantalla completa: el visor ocupa toda la pantalla (también en iPhone)
+function ponGrande(on){
+ const st=document.querySelector('.stage'),b=$('grande');
+ st.classList.toggle('grande',on);document.body.classList.toggle('bloqueo',on);
+ b.setAttribute('aria-pressed',on);b.innerHTML=on?'✕ <span>Salir</span>':'⤢ <span>Pantalla completa</span>';
+ if(on&&st.requestFullscreen&&!document.fullscreenElement)st.requestFullscreen().catch(()=>{});
+ if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ setTimeout(pinta,60);
+}
+$('grande').onclick=()=>ponGrande(!document.querySelector('.stage').classList.contains('grande'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.querySelector('.stage.grande'))ponGrande(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.stage.grande')&&!document.fullscreenElement)ponGrande(false)});
 $('bPdf').onclick=ficha;
 // ficha PDF (imprimir → guardar como PDF)
 async function recorte(){
