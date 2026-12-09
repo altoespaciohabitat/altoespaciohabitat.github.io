@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Médica Country · Maqueta digital interactiva</title>
+<meta name="description" content="Torre Médica Country: gira la torre, elige un nivel y explora cada consultorio con su ficha, planta y recorrido 3D.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#f6f5f0;color:#292c25;font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit}
+header,footer{padding:19px max(4vw,18px);display:flex;align-items:center;gap:20px;border-bottom:1px solid #d1d2c7}
+header span,footer span{color:#63685e}
+.brand{letter-spacing:.19em;font-weight:700;text-decoration:none}
+.back{margin-left:auto;text-decoration:none;font-size:14px}
+main{max-width:1530px;margin:auto;padding:30px max(4vw,18px)}
+.eyebrow{font-size:10px;font-weight:650;letter-spacing:.18em;color:#5d6958;margin:0 0 8px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.05;font-weight:400;letter-spacing:-.04em;margin:0}
+h1{font-size:clamp(40px,5vw,76px)}h2{font-size:clamp(26px,2.4vw,38px)}
+.intro{max-width:78ch;margin:14px 0 26px;color:#485046;font-size:clamp(15px,1.25vw,17px)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,29%);gap:16px;align-items:start}
+.stage,aside{background:#fffefa;border:1px solid #d0d1c5;border-radius:8px}
+.stage{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#e6e7de;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:13px 13px 0;position:relative;z-index:2}
+.tabs,.seg{display:flex;gap:2px;background:#dddfd4;border-radius:5px;padding:3px}
+button,.button,select{font:inherit;color:inherit}
+button,.button{padding:9px 14px;background:#fdfdf7;border:1px solid #c7cabe;border-radius:4px;cursor:pointer;text-decoration:none}
+.tabs button,.seg button{background:transparent;border:0;padding:7px 12px;font-size:13px}
+.tabs [aria-pressed=true],.seg [aria-pressed=true]{background:#fffefa;box-shadow:0 1px 3px #0002}
+.seg{margin-left:auto}
+.frame{height:clamp(420px,min(70vh,60vw),820px);position:relative}
+.visual{position:absolute;inset:0;width:100%;height:100%}
+canvas.visual{display:block;cursor:grab;touch-action:none;outline:none}
+canvas.visual.drag{cursor:grabbing}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:2}
+.tools button{padding:7px 11px;font-size:13px;background:#fffefaee}
+.hint{position:absolute;left:12px;bottom:12px;z-index:2;font-size:12px;color:#fff;background:#1c241ecc;padding:6px 10px;border-radius:20px;pointer-events:none;transition:opacity .4s}
+.hint.claro{background:#fffefae6;color:#3a4237}
+.carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:#5d6958;z-index:1}
+#rec{border:0;background:#111}
+.vacio{display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:#4f564a;background:#ecede5}
+.vacio p{max-width:42ch}
+.caption{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:61px;padding:9px 16px;border-top:1px solid #c9cbbf;background:#f1f2ea}
+.caption small{display:block;font-size:10px;font-weight:650;letter-spacing:.18em;color:#5d6958}
+.caption strong{display:block;font-weight:550}
+.caption button{font-size:13px;padding:6px 12px}
+aside{padding:clamp(18px,2.2vw,32px)}
+aside h2{margin:8px 0 14px}
+.selects{display:flex;gap:10px}.selects label{flex:1}
+label{display:block;color:#585e52;font-size:13px}
+select{display:block;width:100%;background:#fbfbf7;border:1px solid #c5c9bc;padding:8px;margin:5px 0 9px;border-radius:4px}
+#desc{color:#4f564a;margin:6px 0 0}
+dl{margin:16px 0}dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #dedfd6;padding:7px 0}
+dt{color:#585e52}dd{font-weight:600;margin:0;text-align:right}
+.tipo{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid #0002}
+.primary{background:#29372e;color:white;border-color:#29372e}
+aside .button,aside .primary,aside button{display:block;width:100%;text-align:center;margin-top:8px}
+.subtle{display:block;font-size:11px;margin-top:12px;color:#63685e}
+.galeria{margin:38px 0 10px}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:14px}
+.sectionhead span{font-size:13px;color:#63685e}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-top:18px}
+.card{padding:0;text-align:left;overflow:hidden;background:#fffefa}
+.card img{display:block;width:100%;aspect-ratio:1.45;object-fit:cover}
+.card span{padding:11px 12px;display:block;font-size:14px}
+#visor{position:fixed;inset:0;background:#0d100ef2;z-index:20;display:flex;align-items:center;justify-content:center;padding:3vw}
+#visor img{max-width:100%;max-height:100%;box-shadow:0 10px 40px #0008}
+#visor button{position:absolute;top:14px;right:14px;background:#fffefa}
+footer{border-top:1px solid #d1d2c7;border-bottom:0;justify-content:space-between;letter-spacing:.12em;font-size:11px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #6f8568;outline-offset:2px}
+@media(max-width:860px){.workspace{grid-template-columns:1fr}.frame{height:118vw;max-height:720px;min-height:380px}.seg{margin-left:0}}
+@media(max-width:540px){.hint{top:8px;bottom:auto;right:8px;left:8px;text-align:center;font-size:11px}.tools{right:6px;bottom:6px}.tools button{padding:6px 9px}header span{display:none}main{padding:20px 12px}.tabs button,.seg button{padding:7px 8px}.bar{margin:8px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#">MÉDICA COUNTRY</a><span>Torre de consultorios médicos</span><a class="back" id="volverSitio" href="../tanda-1/proyectos-especiales.html">Alto Espacio ↗</a></header>
+<main>
+ <p class="eyebrow">MAQUETA DIGITAL INTERACTIVA</p>
+ <h1>Médica Country</h1>
+ <p class="intro">Gira la torre, elige un nivel y explora cada consultorio: su ubicación en la planta, superficie, vista y recorrido 3D. Todas las vistas son renders de la misma maqueta de Blender, de día y de noche.</p>
+ <div class="workspace">
+  <section class="stage" aria-label="Maqueta">
+   <div class="bar">
+    <nav class="tabs" aria-label="Vistas">
+     <button data-modo="torre">Torre</button><button data-modo="piso">Piso</button><button data-modo="planta">Planta</button><button data-modo="recorrido">Recorrido 3D</button>
+    </nav>
+    <div class="seg" id="ciclo" aria-label="Iluminación"><button data-ciclo="noche">Noche</button><button data-ciclo="dia">Día</button></div>
+   </div>
+   <div class="frame">
+    <canvas id="lienzo" class="visual" tabindex="0" aria-label="Maqueta giratoria. Arrastra para girar y haz clic en un nivel."></canvas>
+    <iframe id="rec" class="visual" title="Recorrido 3D del consultorio" allow="fullscreen" hidden></iframe>
+    <div id="sinRec" class="visual vacio" hidden><p></p></div>
+    <div class="carga" id="carga">Cargando maqueta…</div>
+    <div class="hint" id="hint"></div>
+    <div class="tools" id="tools">
+     <button id="alto" aria-pressed="false">Vista alta</button>
+     <button id="zoom" aria-pressed="false">Acercar</button>
+     <button id="izq" aria-label="Girar a la izquierda">↶</button>
+     <button id="der" aria-label="Girar a la derecha">↷</button>
+    </div>
+   </div>
+   <div class="caption"><div><small id="tipoVista">MAQUETA 3D</small><strong id="lugar">Torre Médica Country</strong></div><button id="siguiente">Ver piso →</button></div>
+  </section>
+  <aside>
+   <p class="eyebrow" id="asideEye">SELECCIÓN</p>
+   <h2 id="titulo">Torre Médica Country</h2>
+   <div class="selects">
+    <label>Nivel<select id="selNivel"></select></label>
+    <label>Unidad<select id="selUnidad"></select></label>
+   </div>
+   <p id="desc"></p>
+   <dl id="datos"></dl>
+   <button class="primary" id="bRec">Ver recorrido 3D →</button>
+   <button id="bPdf">Descargar ficha PDF ↓</button>
+   <a class="button" id="bWa" target="_blank" rel="noopener">Me interesa · WhatsApp ↗</a>
+   <span class="subtle">Superficies según los planos del proyecto. Imágenes ilustrativas: mobiliario y acabados pueden variar.</span>
+  </aside>
+ </div>
+ <section class="galeria">
+  <div class="sectionhead"><h2>Galería</h2><span>Renders en alta resolución</span></div>
+  <div class="cards" id="cards"></div>
+ </section>
+</main>
+<footer><span>MÉDICA COUNTRY</span><span>VISUALIZACIÓN · ALTO ESPACIO HÁBITAT</span></footer>
+<div id="visor" hidden><img alt=""><button>Cerrar ✕</button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TIPOS={start:["Consultorio Start","#e7ecef"],plus:["Consultorio Plus","#b4c4ce"],esp:["Consultorio Especializado","#6c8293"],cli:["Clínica","#4e6b82"],area:["Área común","#d8d1c4"]};
+const ENGITHUB=/github\.io$/.test(location.hostname);
+const recURL=nn=>ENGITHUB?(nn==="04"?"../recorrido/index.html":"../tanda-1/recorrido-"+nn+".html"):(nn==="04"?"recorrido/recorrido-04.html":"tanda-1/recorrido-"+nn+".html");
+if(!ENGITHUB)$('volverSitio').href='https://altoespaciohabitat.github.io/tanda-1/proyectos-especiales.html';
+const TIPO_NIVEL=id=>id==='pb'||id==='2'||id==='14'||id==='15'?id:'3';
+let U,Z,nivel='7',uidx=-1,modo='torre',ciclo='noche',alto=false,zoom=false,giro=0,cortGiro=0;
+let hover=null,mostrar=null,mostrarHasta=0;
+const cache=new Map();
+function img(src){
+ if(cache.has(src))return cache.get(src);
+ const im=new Image();cache.set(src,im);im.decoding='async';
+ im.onload=()=>{if(src===pedida)pinta()};im.onerror=()=>cache.delete(src);im.src=src;return im;
+}
+let pedida='';
+const N={o:24,h:12,c:8};
+const wrap=(i,n)=>(i%n+n)%n;
+const dos=i=>String(i).padStart(2,'0');
+function estacion(){
+ if(modo==='torre'){const r=alto?'h':'o',n=N[r],i=wrap(Math.round(giro*n),n);return{tipo:'torre',src:(ciclo==='dia'?'dia':'noche')+'/'+r+'-'+dos(i)+'.webp',hits:Z.ext[r][i],i,n,r}}
+ const t=TIPO_NIVEL(nivel);
+ if(modo==='piso'){const i=wrap(Math.round(cortGiro*N.c),N.c);return{tipo:'piso',src:'cortes/'+t+'-'+dos(i)+'.webp',hits:Z.cut[t][i],i,n:N.c}}
+ return{tipo:'planta',src:'plantas/planta-'+t+'.webp',hits:Z.planta[t][0]}
+}
+function precarga(e){
+ if(e.tipo==='torre'){for(const d of[-2,-1,1,2])img((ciclo==='dia'?'dia':'noche')+'/'+e.r+'-'+dos(wrap(e.i+d,e.n))+'.webp')}
+ if(e.tipo==='piso'){for(const d of[-1,1])img('cortes/'+TIPO_NIVEL(nivel)+'-'+dos(wrap(e.i+d,e.n))+'.webp')}
+}
+const cv=$('lienzo'),ctx=cv.getContext('2d');let dib=null;
+const off=document.createElement('canvas'),octx=off.getContext('2d');
+function trazo(c,poly,x,y,w,h){c.beginPath();poly.forEach(([u,v],k)=>k?c.lineTo(x+u*w,y+v*h):c.moveTo(x+u*w,y+v*h));c.closePath()}
+function pinta(){
+ const W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh||!Z)return;
+ const e=estacion();pedida=e.src;const im=img(e.src);
+ $('carga').hidden=im.complete&&im.naturalWidth>0;
+ if(!im.complete||!im.naturalWidth)return;
+ precarga(e);
+ const dpr=Math.min(devicePixelRatio||1,2),px=Math.round(W*dpr),py=Math.round(Hh*dpr);
+ if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const f=Math.min(W/im.naturalWidth,Hh/im.naturalHeight)*(zoom?1.55:1);
+ const w=im.naturalWidth*f,h=im.naturalHeight*f;
+ let x=(W-w)/2,y=(Hh-h)/2;
+ if(zoom&&e.tipo==='torre'&&dib&&dib.foco!=null){y=Math.min(0,Math.max(Hh-h,Hh/2-dib.foco*h))}
+ ctx.fillStyle=e.tipo==='torre'?(ciclo==='dia'?'#b9c6d4':'#1d2a3f'):'#e7e5df';ctx.fillRect(0,0,W,Hh);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ // el fondo del render se prolonga a los lados (sin bandas de otro color)
+ const iw=im.naturalWidth,ih=im.naturalHeight;
+ if(x>0){ctx.drawImage(im,0,0,2,ih,0,y,x+1,h);ctx.drawImage(im,iw-2,0,2,ih,x+w-1,y,W-x-w+1,h)}
+ if(y>0){ctx.drawImage(im,0,0,iw,2,Math.min(0,x),0,Math.max(W,w),y+1);ctx.drawImage(im,0,ih-2,iw,2,Math.min(0,x),y+h-1,Math.max(W,w),Hh-y-h+1)}
+ ctx.drawImage(im,x,y,w,h);
+ dib={e,x,y,w,h,foco:dib?.foco};
+ // resaltados
+ const ahora=performance.now();
+ const marcas=[];
+ if(e.tipo==='torre'){
+  if(hover!=null)marcas.push([hover,.22]);
+  if(nivel&&(ahora<mostrarHasta)&&hover!==nivel)marcas.push([nivel,.3]);
+  for(const [id,a] of marcas)resaltaNivel(e,id,a,x,y,w,h);
+ }else{
+  for(const [k,polys] of e.hits){
+   const sel=k===uidx,hov=k===hover;if(!sel&&!hov&&e.tipo!=='planta')continue;
+   const u=U.niv[nivel].u[k];const col=TIPOS[u.t][1];
+   for(const p of polys){trazo(ctx,p,x,y,w,h);ctx.fillStyle=sel?'rgba(41,55,46,.38)':hov?'rgba(41,55,46,.2)':hexa(col,.18);ctx.fill();ctx.lineWidth=sel?2.4:hov?1.6:.6;ctx.strokeStyle=sel||hov?'#fff':'rgba(41,55,46,.35)';ctx.stroke()}
+  }
+  if(e.tipo==='planta')etiquetas(e,x,y,w,h);
+  else if(hover!=null||uidx>=0){const k=hover!=null?hover:uidx;const hit=e.hits.find(h=>h[0]===k);if(hit)rotulo(nombreCorto(U.niv[nivel].u[k]),centro(hit[1]),x,y,w,h)}
+ }
+}
+function hexa(c,a){const n=parseInt(c.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function centro(polys){let sx=0,sy=0,sa=0;for(const p of polys){let A=0,cx=0,cy=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const c=p[j][0]*p[i][1]-p[i][0]*p[j][1];A+=c;cx+=(p[j][0]+p[i][0])*c;cy+=(p[j][1]+p[i][1])*c}A/=2;if(Math.abs(A)<1e-9)continue;sx+=cx/6;sy+=cy/6;sa+=A}return sa?[sx/sa,sy/sa]:polys[0][0]}
+function rotulo(t,[u,v],x,y,w,h){ctx.font='600 13px Inter,system-ui,sans-serif';const tw=ctx.measureText(t).width+16,X=x+u*w-tw/2,Y=y+v*h-13;ctx.fillStyle='#29372ee8';ctx.beginPath();ctx.roundRect?ctx.roundRect(X,Y,tw,26,13):ctx.rect(X,Y,tw,26);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,X+tw/2,Y+13)}
+function etiquetas(e,x,y,w,h){
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const [k,polys] of e.hits){const u=U.niv[nivel].u[k];const [cu,cvv]=centro(polys);const t=u.n&&u.n.length<=3?u.n:(u.c.length<=4?u.c:u.c);
+  ctx.font=(k===uidx?'700 ':'600 ')+(w>700?'13px':'11px')+' Inter,system-ui,sans-serif';
+  ctx.lineWidth=3.5;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.strokeText(t,x+cu*w,y+cvv*h);ctx.fillStyle='#29372e';ctx.fillText(t,x+cu*w,y+cvv*h)}
+}
+function resaltaNivel(e,id,a,x,y,w,h){
+ const k=e.hits.findIndex(([n])=>n===id);if(k<0)return;
+ off.width=cv.width;off.height=cv.height;const dpr=cv.width/cv.clientWidth;octx.setTransform(dpr,0,0,dpr,0,0);
+ trazo(octx,e.hits[k][1],x,y,w,h);octx.fillStyle=`rgba(255,236,200,${a})`;octx.fill();octx.lineWidth=1.6;octx.strokeStyle='rgba(255,255,255,.95)';octx.stroke();
+ octx.globalCompositeOperation='destination-out';
+ for(let j=0;j<k;j++){trazo(octx,e.hits[j][1],x,y,w,h);octx.fill()}
+ octx.globalCompositeOperation='source-over';
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(off,0,0);ctx.restore();
+ const p=e.hits[k][1];let cu=0,cvv=0;for(const q of p){cu+=q[0];cvv+=q[1]}
+ const L=U.niv[id];rotulo((id==='pb'?'Planta baja':'Nivel '+id)+' · '+L.d,[Math.max(...p.map(q=>q[0]))+.02,cvv/p.length],x,y,w,h);
+}
+function dentro(p,u,v){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[cc,d]=p[j];if((b>v)!==(d>v)&&u<(cc-a)*(v-b)/(d-b)+a)c=!c}return c}
+function enPunto(cx,cy){
+ if(!dib)return null;const r=cv.getBoundingClientRect(),u=(cx-r.left-dib.x)/dib.w,v=(cy-r.top-dib.y)/dib.h;
+ if(dib.e.tipo==='torre'){const m=dib.e.hits.find(([,p])=>dentro(p,u,v));return m?m[0]:null}
+ const m=dib.e.hits.find(([,ps])=>ps.some(p=>dentro(p,u,v)));return m?m[0]:null;
+}
+// gestos
+let gesto=null;
+cv.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;gesto={id:e.pointerId,x:e.clientX,y:e.clientY,g:modo==='torre'?giro:cortGiro,alto,mov:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{
+ if(gesto?.id!==e.pointerId){if(e.pointerType==='mouse'){const h=enPunto(e.clientX,e.clientY);if(h!==hover){hover=h;cv.style.cursor=h!=null?'pointer':'grab';pinta()}}return}
+ const dx=e.clientX-gesto.x,dy=e.clientY-gesto.y;if(Math.hypot(dx,dy)>6)gesto.mov=true;if(!gesto.mov||modo==='planta')return;
+ cv.classList.add('drag');hover=null;
+ const g=gesto.g-dx/Math.max(260,cv.clientWidth*.9);
+ if(modo==='torre'){giro=g;const a=dy>40?true:dy<-40?false:gesto.alto;if(a!==alto)ponAlto(a)}else cortGiro=g;
+ pinta();
+};
+cv.onpointerup=e=>{if(gesto?.id!==e.pointerId)return;cv.classList.remove('drag');if(!gesto.mov){const h=enPunto(e.clientX,e.clientY);if(h!=null)elige(h)}gesto=null};
+cv.onpointercancel=cv.onlostpointercapture=()=>{gesto=null;cv.classList.remove('drag')};
+cv.onpointerleave=()=>{if(hover!=null){hover=null;pinta()}};
+cv.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();gira(e.key==='ArrowLeft'?-1:1)}
+ if(modo==='torre'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();ponAlto(e.key==='ArrowUp')}
+};
+function gira(s){if(modo==='torre'){giro+=s/N[alto?'h':'o']}else if(modo==='piso'){cortGiro+=s/N.c}pinta()}
+function ponAlto(a){alto=a;$('alto').setAttribute('aria-pressed',a);$('alto').textContent=a?'Vista normal':'Vista alta';pinta()}
+$('izq').onclick=()=>gira(-1);$('der').onclick=()=>gira(1);
+$('alto').onclick=()=>ponAlto(!alto);
+$('zoom').onclick=()=>{zoom=!zoom;$('zoom').setAttribute('aria-pressed',zoom);$('zoom').textContent=zoom?'Alejar':'Acercar';if(zoom&&modo==='torre'){const e=estacion();const k=e.hits.find(([n])=>n===nivel);dib=dib||{};dib.foco=k?k[1].reduce((s,q)=>s+q[1],0)/k[1].length:.5}pinta()};
+// selección
+function elige(h){
+ if(modo==='torre'){nivel=h;uidx=-1;mostrarHasta=performance.now()+1400;setTimeout(pinta,1450);sincroniza();irA('piso');return}
+ uidx=h;sincroniza();pinta();
+}
+function nombreCorto(u){return u.t==='area'?u.c:(u.t==='cli'?'Clínica ':'')+u.c}
+function nombre(u,L){if(u.t==='area')return u.c;if(u.t==='cli')return'Clínica '+u.c;return'Consultorio '+u.c}
+function sincroniza(){
+ const L=U.niv[nivel];
+ $('selNivel').value=nivel;
+ const su=$('selUnidad');su.replaceChildren(new Option(L.u.length+' unidades · todo el nivel','-1'));
+ L.u.forEach((u,k)=>su.add(new Option(nombre(u,L)+(u.m2?' · '+u.m2+' m²':''),k)));
+ su.value=String(uidx);
+ const u=uidx>=0?L.u[uidx]:null;
+ $('asideEye').textContent=(nivel==='pb'?'PLANTA BAJA':'NIVEL '+nivel)+' · '+L.d.toUpperCase();
+ $('titulo').textContent=u?nombre(u,L):(nivel==='pb'?'Planta baja':'Nivel '+nivel);
+ const dl=$('datos');dl.replaceChildren();
+ const fila=(a,b,c)=>{const d=document.createElement('div');const dt=document.createElement('dt');dt.textContent=a;const dd=document.createElement('dd');if(c){const s=document.createElement('span');s.className='tipo';s.style.background=c;dd.append(s)}dd.append(b);d.append(dt,dd);dl.append(d)};
+ if(u){
+  fila('Nivel',nivel==='pb'?'Planta baja':nivel);
+  fila('Tipo',TIPOS[u.t][0],TIPOS[u.t][1]);
+  if(u.m2)fila('Superficie',u.m2+' m²');
+  if(u.v&&u.v!=='—')fila('Vista',u.v);
+  fila('Recorrido 3D',u.rec?'Disponible':'—');
+  $('desc').textContent=u.t==='area'?'Espacio común del edificio.':u.rec?'Consultorio con mobiliario de muestra. Recórrelo en 3D o descarga su ficha.':'Clínica de planta libre, adaptable a la especialidad.';
+ }else{
+  const cons=L.u.filter(x=>x.t!=='area');const tot=cons.reduce((s,x)=>s+(x.m2||0),0);
+  fila('Unidades',String(cons.length||L.u.length));
+  if(tot)fila('Superficie vendible',Math.round(tot*10)/10+' m²');
+  fila('Altura de entrepiso','3.84 m');
+  $('desc').textContent='Haz clic en una unidad del piso o de la planta para ver su ficha.';
+ }
+ $('bRec').hidden=!(u&&u.rec);$('bPdf').hidden=!u||u.t==='area';
+ const txt=u?`Hola, me interesa ${nombre(u,L)} de Médica Country (nivel ${nivel}${u.m2?', '+u.m2+' m²':''}). ¿Me compartes disponibilidad y precio?`:`Hola, me interesa Médica Country. ¿Me compartes disponibilidad y precios?`;
+ $('bWa').href='https://wa.me/?text='+encodeURIComponent(txt);
+ rotulos();
+}
+function rotulos(){
+ const L=U.niv[nivel],u=uidx>=0?L.u[uidx]:null;
+ $('tipoVista').textContent={torre:(ciclo==='dia'?'MAQUETA 3D · DÍA':'MAQUETA 3D · NOCHE'),piso:'CORTE DEL NIVEL · LUZ DE DÍA',planta:'PLANTA DEL NIVEL',recorrido:'RECORRIDO 3D'}[modo];
+ $('lugar').textContent=modo==='torre'?'Torre Médica Country · '+(nivel==='pb'?'Planta baja':'Nivel '+nivel):(u?nombre(u,L):(nivel==='pb'?'Planta baja':'Nivel '+nivel)+' · '+L.d);
+ const sig=$('siguiente');
+ if(modo==='torre'){sig.textContent='Ver '+(nivel==='pb'?'planta baja':'nivel '+nivel)+' →';sig.onclick=()=>irA('piso')}
+ else if(modo==='piso'){sig.textContent='Ver planta →';sig.onclick=()=>irA('planta')}
+ else if(modo==='planta'){sig.textContent=u&&u.rec?'Recorrido 3D →':'Volver a la torre ↺';sig.onclick=()=>irA(u&&u.rec?'recorrido':'torre')}
+ else{sig.textContent='Volver a la planta ←';sig.onclick=()=>irA('planta')}
+ const h=$('hint');h.className='hint'+(modo==='torre'&&ciclo==='noche'?'':' claro');
+ h.textContent={torre:'Arrastra para girar · arriba/abajo cambia la altura · clic en un nivel',piso:'Arrastra para girar · clic en una unidad',planta:'Clic en una unidad para ver su ficha',recorrido:''}[modo];
+ h.hidden=modo==='recorrido';
+}
+function irA(m){
+ modo=m;hover=null;
+ for(const b of document.querySelectorAll('[data-modo]'))b.setAttribute('aria-pressed',b.dataset.modo===m);
+ const L=U.niv[nivel],u=uidx>=0?L.u[uidx]:null;
+ const enRec=m==='recorrido';
+ $('rec').hidden=!(enRec&&u&&u.rec);$('sinRec').hidden=!(enRec&&!(u&&u.rec));cv.hidden=enRec;$('tools').hidden=enRec;
+ if(enRec){$('carga').hidden=true;
+  if(u&&u.rec){const s=recURL(u.n);if($('rec').getAttribute('src')!==s)$('rec').src=s}
+  else $('sinRec').firstElementChild.textContent='El recorrido 3D está disponible para los consultorios tipo (niveles 3 al 13). Elige un consultorio en la planta.';
+ }else{$('rec').removeAttribute('src')}
+ $('alto').hidden=m!=='torre';$('izq').hidden=$('der').hidden=m==='planta';$('zoom').hidden=m!=='torre';$('ciclo').style.visibility=m==='torre'?'visible':'hidden';
+ if(m!=='torre'&&zoom){zoom=false;$('zoom').textContent='Acercar';$('zoom').setAttribute('aria-pressed',false)}
+ rotulos();pinta();
+}
+for(const b of document.querySelectorAll('[data-modo]'))b.onclick=()=>irA(b.dataset.modo);
+for(const b of document.querySelectorAll('[data-ciclo]'))b.onclick=()=>{ciclo=b.dataset.ciclo;for(const c of document.querySelectorAll('[data-ciclo]'))c.setAttribute('aria-pressed',c===b);rotulos();pinta();galeria()};
+$('selNivel').onchange=()=>{nivel=$('selNivel').value;uidx=-1;sincroniza();if(modo==='recorrido')irA('planta');else pinta()};
+$('selUnidad').onchange=()=>{uidx=+$('selUnidad').value;sincroniza();if(modo==='torre')irA('planta');else if(modo==='recorrido')irA('recorrido');else pinta()};
+$('bRec').onclick=()=>irA('recorrido');
+$('bPdf').onclick=ficha;
+// ficha PDF (imprimir → guardar como PDF)
+async function recorte(){
+ const t=TIPO_NIVEL(nivel),src='plantas/planta-'+t+'.webp',im=img(src);
+ if(!im.complete)await new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})});
+ const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+ g.fillStyle='rgba(246,245,240,.55)';g.fillRect(0,0,c.width,c.height);
+ const hit=Z.planta[t][0].find(h=>h[0]===uidx);
+ if(hit){g.save();g.beginPath();for(const p of hit[1]){p.forEach(([u,v],k)=>k?g.lineTo(u*c.width,v*c.height):g.moveTo(u*c.width,v*c.height));g.closePath()}g.clip();g.drawImage(im,0,0);g.restore();
+  for(const p of hit[1]){g.beginPath();p.forEach(([u,v],k)=>k?g.lineTo(u*c.width,v*c.height):g.moveTo(u*c.width,v*c.height));g.closePath();g.lineWidth=5;g.strokeStyle='#29372e';g.stroke()}}
+ return c.toDataURL('image/jpeg',.9);
+}
+function cargaJsPDF(){
+ if(window.jspdf)return Promise.resolve();
+ const carga=src=>new Promise((ok,mal)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=mal;document.head.append(sc)});
+ return carga('jspdf.umd.min.js').catch(()=>carga('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
+}
+async function aJPG(src,maxw){
+ const im=img(src);if(!im.complete||!im.naturalWidth)await new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})});
+ const k=Math.min(1,maxw/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return [c.toDataURL('image/jpeg',.88),c.width,c.height];
+}
+async function ficha(){
+ const L=U.niv[nivel],u=L.u[uidx];if(!u)return;
+ const b=$('bPdf'),t0=b.textContent;b.textContent='Preparando PDF…';b.disabled=true;
+ try{
+  await cargaJsPDF();const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});
+  const plano=await recorte();const pim=new Image();pim.src=plano;await pim.decode();
+  const ext=await aJPG((ciclo==='dia'?'dia':'noche')+'/o-'+dos(wrap(Math.round(giro*24),24))+'.webp',700);
+  const verde=[41,55,46],gris=[93,99,90],linea=[203,206,195];
+  d.setFillColor(250,249,245);d.rect(0,0,210,297,'F');
+  d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...verde);d.text('M É D I C A   C O U N T R Y',14,16);
+  d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...gris);d.text('Ficha de unidad · '+new Date().toLocaleDateString('es-MX'),196,16,{align:'right'});
+  d.setDrawColor(...linea);d.line(14,20,196,20);
+  d.setFont('times','normal');d.setFontSize(34);d.setTextColor(43,48,43);d.text(nombre(u,L),14,36);
+  d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(...gris);d.text('Torre de consultorios médicos · '+(nivel==='pb'?'Planta baja':'Nivel '+nivel)+' · '+L.d,14,43);
+  // planta con la unidad resaltada
+  const pw=182,ph=Math.min(100,pw*pim.height/pim.width),pw2=ph*pim.width/pim.height;
+  d.addImage(plano,'JPEG',14+(pw-pw2)/2,49,pw2,ph);
+  d.setFontSize(8);d.text('Ubicación en la planta del '+(nivel==='pb'?'nivel PB':'nivel '+nivel)+' (unidad resaltada)',14,52+ph);
+  // cifras
+  let y=60+ph;d.line(14,y,196,y);
+  const cif=[['Superficie',u.m2?u.m2+' m²':'—'],['Nivel',nivel==='pb'?'PB':nivel],['Tipo',TIPOS[u.t][0].replace('Consultorio ','')]];
+  cif.forEach(([a,v],i)=>{const x=14+i*61;d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...gris);d.text(a,x,y+7);d.setFont('times','normal');d.setFontSize(20);d.setTextColor(43,48,43);d.text(String(v),x,y+16)});
+  y+=21;d.line(14,y,196,y);
+  // datos y vista de la torre
+  const ew=56,eh=ew*ext[2]/ext[1];d.addImage(ext[0],'JPEG',140,y+5,ew,Math.min(eh,92));
+  const det=[['Vista',u.v&&u.v!=='—'?u.v:'Interior'],['Recorrido 3D',u.rec?'Disponible en la maqueta digital':'—'],['Altura de entrepiso','3.84 m'],['Uso','Consultorio / clínica médica']];
+  det.forEach(([a,v],i)=>{const yy=y+11+i*13;d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...gris);d.text(a,14,yy);d.setFontSize(11.5);d.setTextColor(43,48,43);d.text(v,14,yy+5.5)});
+  d.setFontSize(7.5);d.setTextColor(...gris);
+  d.text(d.splitTextToSize('Superficies según los planos del proyecto. Imágenes ilustrativas: mobiliario y acabados pueden variar. Precios y disponibilidad sujetos a confirmación.',118),14,284);
+  d.save('Ficha Medica Country '+(u.t==='cli'?'Clinica ':'Consultorio ')+u.c+'.pdf');
+ }catch(err){console.error(err);window.print()}
+ finally{b.textContent=t0;b.disabled=false}
+}
+// galería
+const GAL=[['Maqueta','Vista general'],['Fachada','Fachada principal'],['Jardin','Acceso y jardín']];
+function galeria(){
+ const c=$('cards');c.replaceChildren();
+ for(const [f,t] of GAL){const b=document.createElement('button');b.className='card';const i=new Image();i.loading='lazy';i.src=(ciclo==='dia'?'dia/':'noche/')+f+'.webp';i.alt='';i.onerror=()=>b.remove();const s=document.createElement('span');s.textContent=t+(ciclo==='dia'?' · día':' · noche')+' ↗';b.append(i,s);b.onclick=()=>{const v=$('visor');v.querySelector('img').src=i.src.replace('.webp','-hd.webp');v.querySelector('img').onerror=function(){this.onerror=null;this.src=i.src};v.hidden=false};c.append(b)}
+}
+$('visor').onclick=e=>{if(e.target.tagName!=='IMG')$('visor').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('visor').hidden=true});
+new ResizeObserver(pinta).observe(cv);
+Promise.all([fetch('unidades.json').then(r=>r.json()),fetch('zonas.json').then(r=>r.json())]).then(([u,z])=>{
+ U={niv:Object.fromEntries(u.niveles.map(l=>[l.id,l]))};Z=z;
+ for(const l of u.niveles)$('selNivel').add(new Option((l.id==='pb'?'Planta baja':'Nivel '+l.id)+' · '+l.d,l.id));
+ const q=new URLSearchParams(location.search);if(q.get('nivel')&&U.niv[q.get('nivel')])nivel=q.get('nivel');
+ document.querySelector('[data-ciclo=noche]').setAttribute('aria-pressed',true);
+ sincroniza();galeria();irA(q.get('vista')||'torre');
+ const pr=new Image();pr.onerror=()=>{document.querySelector('[data-ciclo=dia]').hidden=true};pr.src='dia/o-00.webp';
+ // precarga del giro completo en segundo plano
+ let k=0;const fondo=()=>{if(k<24){img('noche/o-'+dos(k++)+'.webp');setTimeout(fondo,120)}};setTimeout(fondo,800);
+}).catch(()=>{$('carga').textContent='No se pudo cargar la maqueta.'});
+</script>
+</body>
+</html>
