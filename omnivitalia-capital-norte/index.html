@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Omnivitalia Capital Norte · Maqueta interactiva</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1816);--ink:light-dark(#2c2622,#f1ece7);--sub:light-dark(#6b625b,#b9aea5);--line:light-dark(#ddd6cf,#3d3631);--panel:light-dark(#f3efeb,#26211e);--btn:light-dark(#fff,#322c28);--fuerte:#d14b08;--banda:#3a322c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next",Avenir,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1480px;margin:auto;padding-inline:clamp(16px,3vw,44px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:14px}
+header img{height:58px;display:block}:root[data-theme=dark] header img{filter:brightness(1.35)}
+header p{margin:0;font-size:14px;color:var(--sub);text-align:right}
+h1{font-weight:500;font-size:clamp(30px,3.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-weight:500;font-size:clamp(25px,2.6vw,36px);line-height:1.1;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance}
+.tit{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 40px;margin-bottom:18px}.tit p{margin:0;max-width:52ch;color:var(--sub)}
+button,select,.b{font:500 15px/1.2 "Avenir Next",system-ui,sans-serif;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:10px 15px;cursor:pointer}
+button:hover,.b:hover{border-color:var(--sub)}:focus-visible{outline:3px solid #f08a4b;outline-offset:2px}
+.mq{display:grid;grid-template-columns:minmax(0,1fr) 320px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.esc{display:flex;flex-direction:column;background:var(--panel)}
+.barra{display:flex;flex-wrap:wrap;gap:8px;padding:10px;align-items:center}
+.seg{display:flex;gap:2px;background:light-dark(#e2dbd4,#1b1816);border-radius:8px;padding:3px}
+.seg button{background:none;border:0;padding:8px 14px;min-height:40px}.seg [aria-pressed=true]{background:var(--btn);box-shadow:0 1px 3px #0003}
+.der,#full{margin-left:auto}
+.marco{position:relative;height:clamp(430px,calc(100vh - 230px),860px);background:#1a2c46;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline-offset:-4px}canvas.g{cursor:grabbing}
+.pista{position:absolute;left:12px;bottom:12px;background:#231d19e0;color:#fff;font-size:13px;line-height:1.35;padding:8px 13px;border-radius:20px;pointer-events:none;max-width:calc(100% - 200px)}
+.her{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}.her button{min-width:44px;padding:8px 12px;font-size:14px}
+.sello{position:absolute;right:12px;top:12px;background:#231d19c9;color:#fff;font-size:13px;line-height:1.35;padding:6px 11px;border-radius:5px;pointer-events:none}
+.carga{position:absolute;inset:auto 0 50%;text-align:center;color:#fff;font-size:15px}
+#pano{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;background:#4b3c2f}#pano.g{cursor:grabbing}
+#cubo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;width:0;height:0}
+#cubo img{position:absolute;width:1026px;height:1026px;left:-513px;top:-513px;backface-visibility:hidden;max-width:none;user-select:none;-webkit-user-drag:none}
+.puntos{position:absolute;left:12px;top:12px}
+aside{padding:clamp(18px,2vw,28px);background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column}
+aside h2{margin:2px 0 14px;font-size:30px}.donde{margin:0;color:var(--sub);font-size:14px}
+label{font-size:14px;color:var(--sub);display:block;margin-bottom:10px}select{display:block;width:100%;margin-top:4px;font-size:16px}
+#desc{margin:6px 0 4px}dl{margin:10px 0 16px}dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub)}dd{margin:0;font-weight:600;text-align:right}
+.pri{background:var(--fuerte);border-color:var(--fuerte);color:#fff}.pri:hover{background:#b43f05}aside button,aside .b{width:100%;margin-top:8px;text-align:center;text-decoration:none;display:block}
+.nota{font-size:13px;line-height:1.45;color:var(--sub);margin:16px 0 0}
+.grande{position:fixed!important;inset:0;z-index:30;height:100dvh}.grande .marco{flex:1;height:auto}
+.banda{background:var(--banda);color:#fff;margin-top:56px;padding-block:44px}.cif{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.cif b{display:block;font-weight:500;font-size:clamp(34px,4.6vw,64px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.cif span{display:block;margin-top:8px;color:#dccfc4}
+section.s{padding-top:56px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.gal button{flex:0 0 min(560px,84%);scroll-snap-align:start;padding:0;overflow:hidden;text-align:left;background:var(--panel)}
+.gal img{display:block;width:100%;aspect-ratio:16/11;object-fit:cover}.gal span{display:block;padding:12px 14px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px)}ul{margin:0;padding:0;list-style:none}li{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+.dos p{margin:0 0 14px}.dos a{color:inherit;text-underline-offset:4px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:var(--sub)}
+#visor{position:fixed;inset:0;z-index:40;background:#14100df2;display:grid;place-items:center;padding:16px}#visor img{max-width:100%;max-height:calc(100dvh - 32px)}#pie{position:absolute;left:20px;bottom:14px;margin:0;color:#fff;font-size:14px}.pc{color:var(--sub);font-weight:500}#visor button{position:absolute;right:16px;top:16px}
+@media(max-width:940px){.mq{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}.marco{height:min(112vw,66vh);min-height:380px}.marco.corto{height:auto;min-height:0;aspect-ratio:3/2}.grande .marco.corto{aspect-ratio:auto}.corto .pista{display:none}.cif{grid-template-columns:1fr 1fr}.dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){header img{height:46px}header p{display:none}.seg button{padding:8px 10px;font-size:14px}.der{margin-left:0}.pista{top:10px;bottom:auto;left:10px;max-width:calc(100% - 20px)}.puntos{top:auto;bottom:12px}.sello{left:10px;right:auto;top:52px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="w"><img src="logo.png" alt="Omnivitalia, Centro de Especialidades Médicas"><p>Av. Paseo de la Cantera 228<br>Zapopan, Jalisco</p></header>
+<main>
+<div class="w">
+ <div class="tit"><h1>Omnivitalia Capital Norte</h1><p>Gira las torres, elige torre y nivel, y entra al consultorio.</p></div>
+ <div class="mq">
+  <div class="esc" id="esc">
+   <div class="barra">
+    <div class="seg" role="group" aria-label="Vista"><button data-m="torre">Torres</button><button data-m="pano">Consultorio 360°</button></div>
+    <button id="full" aria-pressed="false">Ampliar</button>
+   </div>
+   <div class="marco">
+    <canvas id="cv" tabindex="0" aria-label="Maqueta giratoria. Arrastra o usa las flechas para girar; haz clic en un nivel para abrirlo."></canvas>
+    <div id="pano" tabindex="0" aria-label="Vista 360° de un consultorio. Arrastra o usa las flechas para mirar alrededor." hidden><div id="cubo"></div></div>
+    <div class="seg puntos" id="puntos" role="group" aria-label="Punto de vista" hidden><button data-p="0">Acceso</button><button data-p="1">Escritorio</button></div>
+    <div class="carga" id="carga">Cargando maqueta…</div>
+    <div class="pista" id="pista"></div><div class="sello" id="sello"></div>
+    <div class="her" id="her"><button id="izq" aria-label="Girar a la izquierda">←</button><button id="der" aria-label="Girar a la derecha">→</button></div>
+   </div>
+  </div>
+  <aside>
+   <p class="donde" id="donde"></p><h2 id="nom"></h2>
+   <label>Torre<select id="sT"><option value="1">Torre 1</option><option value="2">Torre 2</option></select></label>
+   <label>Nivel<select id="sN"></select></label>
+   <dl id="dat"></dl>
+   <button class="pri" id="acc"></button>
+   <button id="volver">Ver las torres</button>
+   <p class="nota">Volumen calculado a partir del video público del proyecto. Medidas, planta baja, plaza e interior son supuestos hasta recibir los planos.</p>
+  </aside>
+ </div>
+</div>
+<div class="banda"><div class="w cif"><div><b>2</b><span>torres, de 11 y 13 niveles</span></div><div><b>10,826 m²</b><span>de construcción</span></div><div><b>3</b><span>niveles de estacionamiento</span></div></div></div>
+<section class="s w"><h2>Imágenes del proyecto</h2><div class="gal" id="gal" tabindex="0" aria-label="Galería de imágenes"></div></section>
+<section class="s w dos">
+ <div><h2>Amenidades</h2><ul><li>Terrazas privadas</li><li>Gimnasio</li><li>Salón de usos múltiples</li><li>Sala de juntas</li><li>Valet parking</li><li>Elevadores</li><li>Área comercial</li></ul></div>
+ <div><h2>Ubicación</h2><p>Av. Paseo de la Cantera 228, Zapopan, Jalisco. <a href="https://www.google.com/maps/search/?api=1&query=20.7887829,-103.4111876" target="_blank" rel="noopener">Abrir en Google Maps</a></p></div>
+</section>
+</main>
+<footer class="w">Imágenes ilustrativas. Presentación privada.</footer>
+<div id="visor" role="dialog" aria-label="Imagen ampliada" hidden><img alt=""><p id="pie"></p><button>Cerrar</button></div>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
