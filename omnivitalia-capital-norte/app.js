@@ -72,7 +72,7 @@ function sin3() { pide3 = 'no'; M3 = null; $('m3').replaceChildren(); document.q
 function modelo() {
   if (pide3) return; $('carga').textContent = 'Cargando modelo 3D…'; $('carga').hidden = false; pide3 = 'si';
   Promise.resolve().then(() => Modelo3D($('m3'), { toca: h => { S.n = h; if (h !== 'pb') S.t = +h[1]; ve('m3'); }, falla: sin3,
-    cuadro: p => { const r = $('rot'); r.hidden = !p || S.m !== 'm3'; if (p) { r.textContent = nombre(p.id); const w = $('m3').clientWidth, a = r.offsetWidth; r.style.transform = `translate(${Math.max(6, Math.min(w - a - 6, p.x - a / 2))}px,${p.y - 14}px)`; } } }))
+    cuadro: p => { const r = $('rot'); r.hidden = !p || S.m !== 'm3'; if (p) { r.textContent = nombre(p.id); const w = $('m3').clientWidth, a = r.offsetWidth; r.style.transform = `translate(${Math.max(6, Math.min(w - a - 6, p.x - a / 2))}px,${Math.max(6, p.y - 58)}px)`; } } }))
     .then(m => { M3 = m; ve(S.m); }, e => { console.warn(e); sin3(); });
 }
 let hora = 'dia';
