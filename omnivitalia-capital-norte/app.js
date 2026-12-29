@@ -52,18 +52,19 @@ const gira = s => { if (S.m === 'm3') M3?.gira(s); else if (S.m === 'pano') { V.
 cv.onkeydown = $('pano').onkeydown = e => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) { e.preventDefault(); gira(s); } };
 $('izq').onclick = () => gira(-1); $('der').onclick = () => gira(1);
 // vista 360°: cubo de seis imágenes
-const V = { y: 0, x: 0 }, CARAS = ['', 'rotateY(90deg)', 'rotateY(180deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
-function mira() { V.x = Math.max(-75, Math.min(75, V.x)); const pp = Math.max($('pano').clientHeight * .6, $('pano').clientWidth * .46); $('pano').style.perspective = pp + 'px'; $('cubo').style.transform = `translateZ(${pp}px) rotateX(${-V.x}deg) rotateY(${V.y}deg)`; }
+const V = window.V360_ = { y: 0, x: 0, ve: () => mira() }, CARAS = ['', 'rotateY(-90deg)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateX(-90deg)', 'rotateX(90deg)'] /* frente, derecha, atrás, izquierda, techo, piso */;
+let PG = null; try { PG = Pano360($('pano')); } catch (e) { PG = null; }   // si no hay tarjeta de video, queda el cubo de imágenes
+function mira() { V.x = Math.max(-75, Math.min(75, V.x)); const pp = Math.max($('pano').clientHeight * .6, $('pano').clientWidth * .46); if (PG) return PG.mira(V.y, V.x, pp); $('pano').style.perspective = pp + 'px'; $('cubo').style.transform = `translateZ(${pp}px) rotateX(${-V.x}deg) rotateY(${V.y}deg)`; }
 function cubo() {
   if ($('cubo').dataset.p !== String(S.p)) {
-    $('cubo').dataset.p = S.p; V.y = V.x = 0; let k = 0; $('carga').hidden = false;
-    $('cubo').replaceChildren(...CARAS.map((t, i) => { const m = new Image(); m.alt = ''; m.draggable = false; m.onload = () => { if (++k === 6) $('carga').hidden = true; }; m.src = `pano/${S.p}-${i}.webp`; m.style.transform = `${t} translateZ(-512px)`; return m; }));
+    $('cubo').dataset.p = S.p; V.y = V.x = 0; let k = 0; const p0 = S.p; $('carga').hidden = false;
+    $('cubo').replaceChildren(...CARAS.map((t, i) => { const m = new Image(); m.alt = ''; m.draggable = false; m.onload = () => { if (++k < 6 || p0 !== S.p) return; $('carga').hidden = true; if (PG) try { PG.pon([...$('cubo').children]); $('cubo').style.visibility = 'hidden'; mira(); } catch (e) { PG.el.remove(); PG = null; $('cubo').style.visibility = ''; mira(); } }; m.src = `pano/${S.p}-${i}.webp`; m.style.transform = `${t} translateZ(-512px)`; return m; }));
   } mira();
   for (const b of document.querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', +b.dataset.p === S.p);
 }
 let gp = null; const pa = $('pano');
 pa.onpointerdown = e => { gp = { x: e.clientX, y: e.clientY, a: V.y, b: V.x }; pa.setPointerCapture(e.pointerId); pa.classList.add('g'); };
-pa.onpointermove = e => { if (!gp) return; V.y = gp.a - (e.clientX - gp.x) * .16; V.x = gp.b + (e.clientY - gp.y) * .13; mira(); };
+pa.onpointermove = e => { if (!gp) return; V.y = gp.a - (e.clientX - gp.x) * .16; V.x = gp.b - (e.clientY - gp.y) * .13; mira(); };
 pa.onpointerup = pa.onpointercancel = () => { gp = null; pa.classList.remove('g'); };
 for (const b of $('puntos').children) b.onclick = () => { S.p = +b.dataset.p; cubo(); };
 // modelo 3D: se carga una vez; si el equipo no puede con él, quedan las fotos
