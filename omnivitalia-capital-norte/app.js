@@ -1,7 +1,7 @@
 // Visor de Omnivitalia Capital Norte. Funciona sin internet: abre index.html con doble clic.
 {
 const $ = i => document.getElementById(i), dos = i => String(i).padStart(2, '0'), mod = (a, n) => (a % n + n) % n, N = 12, NIV = { 1: 11, 2: 13 };
-const S = { m: 'torre', n: null, t: 2, giro: 0, p: 0 }; let sobre = null, dib = null, pedida = '', previa = null, t0 = 0;
+const S = { m: 'm3', n: null, t: 2, giro: 0, p: 0 }; let sobre = null, dib = null, pedida = '', previa = null, t0 = 0;
 const nombre = id => id === 'pb' ? 'Planta baja y plaza' : `Torre ${id[1]}, nivel ${id.slice(3)}`;
 const cache = new Map();
 function img(src) { if (cache.has(src)) return cache.get(src); const im = new Image(); cache.set(src, im); im.onload = () => { if (src === pedida) pinta(); }; im.src = src; return im; }
@@ -48,7 +48,7 @@ cv.onpointermove = e => {
 cv.onpointerup = e => { const q = ges; ges = null; cv.classList.remove('g'); if (q && !q.mov) { const h = busca(e); if (h) { S.n = h; if (h !== 'pb') S.t = +h[1]; sobre = null; ve('torre'); } } };
 cv.onpointercancel = () => { ges = null; cv.classList.remove('g'); };
 cv.onpointerleave = () => { if (sobre && !ges) { sobre = null; pinta(); } };
-const gira = s => { if (S.m === 'pano') { V.y += s * 20; mira(); } else { S.giro = (Math.round(S.giro * N) + s) / N; pinta(); } };
+const gira = s => { if (S.m === 'm3') M3?.gira(s); else if (S.m === 'pano') { V.y += s * 20; mira(); } else { S.giro = (Math.round(S.giro * N) + s) / N; pinta(); } };
 cv.onkeydown = $('pano').onkeydown = e => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) { e.preventDefault(); gira(s); } };
 $('izq').onclick = () => gira(-1); $('der').onclick = () => gira(1);
 // vista 360°: cubo de seis imágenes
@@ -66,22 +66,36 @@ pa.onpointerdown = e => { gp = { x: e.clientX, y: e.clientY, a: V.y, b: V.x }; p
 pa.onpointermove = e => { if (!gp) return; V.y = gp.a - (e.clientX - gp.x) * .16; V.x = gp.b + (e.clientY - gp.y) * .13; mira(); };
 pa.onpointerup = pa.onpointercancel = () => { gp = null; pa.classList.remove('g'); };
 for (const b of $('puntos').children) b.onclick = () => { S.p = +b.dataset.p; cubo(); };
+// modelo 3D: se carga una vez; si el equipo no puede con él, quedan las fotos
+let M3 = null, pide3 = null;
+function sin3() { pide3 = 'no'; M3 = null; $('m3').replaceChildren(); document.querySelector('[data-m=m3]').hidden = true; if (S.m === 'm3') ve('torre'); }
+function modelo() {
+  if (pide3) return; $('carga').textContent = 'Cargando modelo 3D…'; $('carga').hidden = false; pide3 = 'si';
+  Promise.resolve().then(() => Modelo3D($('m3'), { toca: h => { S.n = h; if (h !== 'pb') S.t = +h[1]; ve('m3'); }, falla: sin3,
+    cuadro: p => { const r = $('rot'); r.hidden = !p || S.m !== 'm3'; if (p) { r.textContent = nombre(p.id); const w = $('m3').clientWidth, a = r.offsetWidth; r.style.transform = `translate(${Math.max(6, Math.min(w - a - 6, p.x - a / 2))}px,${p.y - 14}px)`; } } }))
+    .then(m => { M3 = m; ve(S.m); }, e => { console.warn(e); sin3(); });
+}
+let hora = 'dia';
+for (const b of $('vistas').children) b.onclick = () => M3?.ir(b.dataset.v);
+for (const b of $('luces').children) b.onclick = () => { hora = b.dataset.l; M3?.luz(hora); ve('m3'); };
+$('mas').onclick = () => M3?.acerca(.75); $('men').onclick = () => M3?.acerca(1.33);
 // panel
 function niveles() { $('sN').replaceChildren(new Option('Todos los niveles', ''), ...Array.from({ length: NIV[S.t] }, (_, i) => new Option(`Nivel ${NIV[S.t] - i}`, `t${S.t}-${NIV[S.t] - i}`)), new Option('Planta baja y plaza', 'pb')); $('sN').value = S.n || ''; }
 function ve(m) {
-  S.m = m; const P = m === 'pano', L = S.n && S.n !== 'pb'; niveles(); $('sT').value = S.t;
+  S.m = m; $('esc').dataset.v = m; const P = m === 'pano', L = S.n && S.n !== 'pb'; niveles(); $('sT').value = S.t;
   for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
-  cv.hidden = P; pa.hidden = $('puntos').hidden = !P;
-  $('pista').textContent = P ? 'Arrastra para mirar alrededor.' : 'Arrastra para girar. Toca un nivel.'; $('sello').textContent = P ? 'Propuesta conceptual. Imagen ilustrativa' : 'Imagen ilustrativa';
+  const X = m === 'm3', listo = X && M3; $('m3').hidden = !X; $('vistas').hidden = $('luces').hidden = $('mas').hidden = $('men').hidden = !listo; for (const b of $('luces').children) b.setAttribute('aria-pressed', b.dataset.l === hora); M3?.activo(X); if (X) M3?.marca(S.n); else $('rot').hidden = true;
+  cv.hidden = P || X; pa.hidden = $('puntos').hidden = !P;
+  $('pista').textContent = P ? 'Arrastra para mirar alrededor.' : X ? 'Arrastra para girar. Acerca con dos dedos o la rueda. Toca un nivel.' : 'Arrastra para girar. Toca un nivel.'; $('sello').textContent = X ? 'Modelo ilustrativo' : P ? 'Propuesta conceptual. Imagen ilustrativa' : 'Imagen ilustrativa';
   $('donde').textContent = S.n === 'pb' ? 'Conjunto' : `Torre ${S.t}`; $('nom').textContent = P ? 'Consultorio' : S.n === 'pb' ? 'Planta baja y plaza' : L ? `Nivel ${S.n.slice(3)}` : `${NIV[S.t]} niveles`;
   const pc = 'Dato por confirmar', f = S.n === 'pb' && !P ? [['Uso', 'Área comercial y acceso'], ['Superficie', pc]] : [['Niveles de la torre', NIV[S.t]], ['Consultorios por nivel', pc], ['Superficie', pc], ['Precio', pc], ['Disponibilidad', pc]];
   $('dat').replaceChildren(...f.map(([a, b]) => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = a; v.textContent = b; if (b === pc) v.className = 'pc'; d.append(t, v); return d; }));
-  $('acc').textContent = P ? 'Ver las torres' : 'Entrar al consultorio'; $('acc').onclick = () => { if (!P && S.n === 'pb') S.n = null; ve(P ? 'torre' : 'pano'); }; $('volver').hidden = true;
-  if (P) cubo(); else { $('carga').hidden = true; pinta(); }
+  $('acc').textContent = P ? 'Ver las torres' : 'Entrar al consultorio'; $('acc').onclick = () => { if (!P && S.n === 'pb') S.n = null; ve(P ? 'm3' : 'pano'); }; $('volver').hidden = true;
+  if (P) cubo(); else if (X) { $('carga').hidden = !!M3; modelo(); } else { $('carga').hidden = true; pinta(); }
 }
 for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => ve(b.dataset.m);
 $('sT').onchange = () => { S.t = +$('sT').value; S.n = `t${S.t}-${Math.min(NIV[S.t], S.n && S.n !== 'pb' ? +S.n.slice(3) : 6)}`; ve(S.m); };
-$('sN').onchange = () => { S.n = $('sN').value || null; ve(S.n === 'pb' ? 'torre' : S.m); };
+$('sN').onchange = () => { S.n = $('sN').value || null; ve(S.n === 'pb' && S.m === 'pano' ? 'm3' : S.m); };
 // pantalla completa (con respaldo para iPhone)
 function full(on) { $('esc').classList.toggle('grande', on); document.body.style.overflow = on ? 'hidden' : ''; $('full').setAttribute('aria-pressed', on); $('full').textContent = on ? 'Salir' : 'Ampliar'; if (on) $('esc').requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 $('full').onclick = () => full(!$('esc').classList.contains('grande'));
@@ -92,5 +106,5 @@ const GAL = [['aerea-dia', 'Las dos torres, de día'], ['acceso-tarde', 'Acceso 
 $('gal').append(...GAL.map(([n, t]) => { const b = document.createElement('button'), i = new Image(), s = document.createElement('span'); i.src = `fotos/${n}.webp`; i.alt = ''; s.textContent = `${t}. Imagen ilustrativa`; b.append(i, s); b.onclick = () => { const v = $('visor').querySelector('img'); v.src = i.src; v.alt = t; $('pie').textContent = s.textContent; $('visor').hidden = false; $('visor').querySelector('button').focus(); }; return b; }));
 $('visor').onclick = e => { if (e.target.tagName !== 'IMG') $('visor').hidden = true; };
 new ResizeObserver(() => S.m === 'pano' ? mira() : pinta()).observe(document.querySelector('.marco'));
-ve('torre'); let k = 0; const pre = () => { if (k < N) { img(`giro/${dos(k++)}.webp`); setTimeout(pre, 60); } }; setTimeout(pre, 300);
+ve('m3'); let k = 0; const pre = () => { if (k < N) { img(`giro/${dos(k++)}.webp`); setTimeout(pre, 60); } }; setTimeout(pre, 6000);
 }

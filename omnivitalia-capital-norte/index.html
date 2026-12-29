@@ -34,6 +34,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:gra
 #pano{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;background:#4b3c2f}#pano.g{cursor:grabbing}
 #cubo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;width:0;height:0}
 #cubo img{position:absolute;width:1026px;height:1026px;left:-513px;top:-513px;backface-visibility:hidden;max-width:none;user-select:none;-webkit-user-drag:none}
+#m3{position:absolute;inset:0;overflow:hidden}#m3 canvas{touch-action:none}.rot{position:absolute;left:0;top:0;background:#2c2622e6;color:#fff;font:600 14px/1 "Avenir Next",system-ui,sans-serif;padding:8px 11px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:1}.luces{position:absolute;left:12px;top:66px}
 .puntos{position:absolute;left:12px;top:12px}
 aside{padding:clamp(18px,2vw,28px);background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column}
 aside h2{margin:2px 0 14px;font-size:30px}.donde{margin:0;color:var(--sub);font-size:14px}
@@ -52,27 +53,30 @@ section.s{padding-top:56px}
 footer{margin-top:56px;border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:var(--sub)}
 #visor{position:fixed;inset:0;z-index:40;background:#14100df2;display:grid;place-items:center;padding:16px}#visor img{max-width:100%;max-height:calc(100dvh - 32px)}#pie{position:absolute;left:20px;bottom:14px;margin:0;color:#fff;font-size:14px}.pc{color:var(--sub);font-weight:500}#visor button{position:absolute;right:16px;top:16px}
 @media(max-width:940px){.mq{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}.marco{height:min(112vw,66vh);min-height:380px}.marco.corto{height:auto;min-height:0;aspect-ratio:3/2}.grande .marco.corto{aspect-ratio:auto}.corto .pista{display:none}.cif{grid-template-columns:1fr 1fr}.dos{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){header img{height:46px}header p{display:none}.seg button{padding:8px 10px;font-size:14px}.der{margin-left:0}.pista{top:10px;bottom:auto;left:10px;max-width:calc(100% - 20px)}.puntos{top:auto;bottom:12px}.sello{left:10px;right:auto;top:52px;font-size:12px}}
+@media(max-width:560px){header img{height:46px}header p{display:none}.seg button{padding:8px 10px;font-size:14px}.der{margin-left:0}.pista{top:10px;bottom:auto;left:10px;max-width:calc(100% - 20px)}.puntos{top:auto;bottom:12px}.sello{left:10px;right:auto;top:52px;font-size:12px}.x{display:none}.barra{gap:6px;padding:8px}.barra{flex-wrap:nowrap}.barra .seg button{padding:8px 7px;font-size:13.5px}#full{padding:8px 11px;font-size:14px}[data-v=m3] .pista,[data-v=m3] .her{display:none}[data-v=m3] .sello{left:auto;right:10px;top:12px}.luces{top:10px;left:10px}#vistas{left:10px;right:10px}#vistas button{flex:1}}
 </style>
 </head>
 <body>
 <header class="w"><img src="logo.png" alt="Omnivitalia, Centro de Especialidades Médicas"><p>Av. Paseo de la Cantera 228<br>Zapopan, Jalisco</p></header>
 <main>
 <div class="w">
- <div class="tit"><h1>Omnivitalia Capital Norte</h1><p>Gira las torres, elige torre y nivel, y entra al consultorio.</p></div>
+ <div class="tit"><h1>Omnivitalia Capital Norte</h1><p>Gira el modelo, acércate, elige torre y nivel, y entra al consultorio.</p></div>
  <div class="mq">
   <div class="esc" id="esc">
    <div class="barra">
-    <div class="seg" role="group" aria-label="Vista"><button data-m="torre">Torres</button><button data-m="pano">Consultorio 360°</button></div>
+    <div class="seg" role="group" aria-label="Vista"><button data-m="m3">Modelo 3D</button><button data-m="torre">Fotos</button><button data-m="pano">Consultorio<span class="x"> 360°</span></button></div>
     <button id="full" aria-pressed="false">Ampliar</button>
    </div>
    <div class="marco">
+    <div id="m3" role="img" aria-label="Modelo 3D de las dos torres. Arrastra para girar, acerca con la rueda o dos dedos y toca un nivel."></div><div class="rot" id="rot" hidden></div>
     <canvas id="cv" tabindex="0" aria-label="Maqueta giratoria. Arrastra o usa las flechas para girar; haz clic en un nivel para abrirlo."></canvas>
     <div id="pano" tabindex="0" aria-label="Vista 360° de un consultorio. Arrastra o usa las flechas para mirar alrededor." hidden><div id="cubo"></div></div>
     <div class="seg puntos" id="puntos" role="group" aria-label="Punto de vista" hidden><button data-p="0">Acceso</button><button data-p="1">Escritorio</button></div>
+    <div class="seg puntos" id="vistas" role="group" aria-label="Vista del modelo" hidden><button data-v="aerea">Aérea</button><button data-v="frente">Frente</button><button data-v="acceso">Acceso</button><button data-v="plaza">Plaza</button></div>
+    <div class="seg luces" id="luces" role="group" aria-label="Hora del día" hidden><button data-l="dia">Día</button><button data-l="tarde">Atardecer</button></div>
     <div class="carga" id="carga">Cargando maqueta…</div>
     <div class="pista" id="pista"></div><div class="sello" id="sello"></div>
-    <div class="her" id="her"><button id="izq" aria-label="Girar a la izquierda">←</button><button id="der" aria-label="Girar a la derecha">→</button></div>
+    <div class="her" id="her"><button id="mas" aria-label="Acercar">+</button><button id="men" aria-label="Alejar">−</button><button id="izq" aria-label="Girar a la izquierda">←</button><button id="der" aria-label="Girar a la derecha">→</button></div>
    </div>
   </div>
   <aside>
@@ -96,6 +100,7 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-block:22px;font-
 <footer class="w">Imágenes ilustrativas. Presentación privada.</footer>
 <div id="visor" role="dialog" aria-label="Imagen ampliada" hidden><img alt=""><p id="pie"></p><button>Cerrar</button></div>
 <script src="datos.js"></script>
-<script src="app.js"></script>
+<script src="modelo.js?v=1798515644"></script>
+<script src="app.js?v=1798515644"></script>
 </body>
 </html>
